@@ -1,0 +1,11 @@
+{
+  "name": "design-iterate",
+  "version": "0.1.0",
+  "description": "Implement → screenshot → critique → fix loop for web UI. Bundles a screenshot script and an art-director subagent that reviews rendered pages from images alone.",
+  "author": {
+    "name": "uta_a"
+  },
+  "repository": "https://github.com/uta-a/design-iterate",
+  "license": "MIT",
+  "keywords": ["design", "frontend", "playwright", "review", "ui"]
+}

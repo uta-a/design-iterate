@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "uta-a-tools",
+  "version": "1.0.0",
+  "description": "Personal Claude Code plugins",
+  "owner": {
+    "name": "uta_a"
+  },
+  "plugins": [
+    {
+      "name": "design-iterate",
+      "source": "./plugins/design-iterate",
+      "description": "Implement → screenshot → critique → fix loop for web UI.",
+      "category": "development"
+    }
+  ]
+}
