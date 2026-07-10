@@ -1,113 +1,111 @@
 ---
 name: design-iterate
-description: Implement → screenshot → critique → fix loop for web UI. Use this skill whenever building or reworking any user-facing screen, page, section, or component — landing pages, marketing sites, dashboards, forms — even when the user only says "make a hero section" or "build the pricing page" and never mentions design quality, review, or iteration. Without this loop the model never sees its own output and ships broken spacing and generic layouts.
+description: 実装 → スクリーンショット → 批評 → 修正 のループで Web UI を反復改善する。ユーザー向けの画面・ページ・セクション・コンポーネントを作る/作り直すときは常にこのスキルを使う——ランディングページ、マーケティングサイト、ダッシュボード、フォームなど。「ヒーローセクションを作って」「料金ページを作って」のように、デザイン品質・レビュー・反復に一切触れられていなくても発火させる。このループが無いとモデルは自分の出力を一度も見ないまま、崩れた余白と平凡なレイアウトを納品してしまう。
 ---
 
 # design-iterate
 
-Claude cannot see what it builds. Code that type-checks and reads sensibly can still have
-broken vertical rhythm, an unclear focal point, and a layout indistinguishable from every
-other AI-generated page. This loop closes that gap: render the page, look at it, fix the
-worst thing, repeat.
+Claude は自分が作ったものを見ることができない。型チェックが通り、読んで筋の通ったコードでも、
+縦のリズムが崩れ、視線の落としどころが不明瞭で、他のあらゆる AI 生成ページと見分けのつかない
+レイアウトになりうる。このループはその隙間を埋める——ページをレンダリングし、目で見て、
+一番ひどい箇所を直し、繰り返す。
 
-The loop is only worth running when the output is judged by eye. Skip it for internal tools,
-admin panels, and anything nobody outside the team will see.
+このループが価値を持つのは、出力が人の目で評価される場合だけ。社内ツール、管理画面、
+チーム外の誰も見ないものではスキップする。
 
-## Prerequisites
+## 前提条件
 
-- The page renders at a local URL (dev server running).
-- Chromium is available to Playwright. The screenshot script installs it on first run.
-- The `design-critic` subagent ships with this plugin; no setup needed.
+- ページがローカル URL でレンダリングされる（開発サーバーが起動している）。
+- Playwright から Chromium が利用可能。スクリーンショットスクリプトが初回実行時にインストールする。
+- `design-critic` サブエージェントはこのプラグインに同梱されている。セットアップ不要。
 
-If `DESIGN.md` exists in the repo, read it before the first implementation pass. It defines
-the constraints; this skill only enforces that they were actually met.
+リポジトリに `DESIGN.md` があれば、最初の実装パスの前に読むこと。そこに制約が定義されている。
+このスキルはその制約が実際に守られたかを担保するだけ。
 
-Never write to `${CLAUDE_PLUGIN_ROOT}`. It is a cache directory and will be replaced on the
-next plugin update. All output belongs in the user's project under `.design/`.
+`${CLAUDE_PLUGIN_ROOT}` には絶対に書き込まないこと。これはキャッシュディレクトリで、
+次のプラグイン更新時に丸ごと置き換えられる。すべての出力はユーザーのプロジェクト内の
+`.design/` 配下に置く。
 
-## The loop
+## ループ
 
-Run at most **3 rounds**. Each round:
+最大 **3 周**まで。各周で：
 
-### 1. Implement
+### 1. 実装
 
-Round 1 only: build in three separate passes, committing nothing until all three are done.
-Combining them makes every layer mediocre at once, because attention gets split across
-decisions that need different kinds of thinking.
+1 周目のみ：3つの独立したパスに分けて作り、3つ全部が終わるまで何もコミットしない。
+まとめてやると全レイヤーが同時に凡庸になる。異なる種類の思考を要する判断に注意が
+分散するからだ。
 
-1. **Structure** — sections, hierarchy, information density. No color, no font choices.
-2. **Typography** — scale, line-height, measure, letter-spacing.
-3. **Finish** — color, shadow, motion.
+1. **構造** — セクション、階層、情報密度。色もフォント選定もしない。
+2. **タイポグラフィ** — スケール、行間、行長、字間。
+3. **仕上げ** — 色、影、モーション。
 
-Rounds 2 and 3: apply only the fixes selected in step 4 of the previous round.
+2 周目と 3 周目：前の周のステップ4で選んだ修正のみを適用する。
 
-### 2. Screenshot
+### 2. スクリーンショット
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/skills/design-iterate/scripts/shot.mjs" \
   <url> --out .design/shots/round-<N>
 ```
 
-`CLAUDE_PLUGIN_ROOT` is set by Claude Code and points at this plugin's copy on disk. A
-relative path will not resolve, because the working directory is the user's project.
+`CLAUDE_PLUGIN_ROOT` は Claude Code が設定し、このプラグインのディスク上のコピーを指す。
+作業ディレクトリはユーザーのプロジェクトなので、相対パスでは解決されない。
 
-Produces exactly two files: `mobile.png` (375px) and `desktop.png` (1440px). Two viewports,
-not five — more screenshots dilute attention rather than adding information.
+出力はちょうど2ファイル：`mobile.png`（375px）と `desktop.png`（1440px）。5枚ではなく2つの
+ビューポート——スクリーンショットが増えると情報が増えるのではなく、注意が散る。
 
-### 3. Critique
+### 3. 批評
 
-Spawn the `design-critic` subagent. Pass **the image paths only**. Do not pass the source,
-the component names, or a description of what was intended. A critic that can see the code
-starts evaluating implementation correctness, which is not the question, and starts
-sympathizing with the constraints, which defeats the point of a separate context.
+`design-critic` サブエージェントを起動する。**画像パスだけ**を渡す。ソース、コンポーネント名、
+何を意図したかの説明は渡さない。コードを見られる批評者は実装の正しさを評価し始めるが、
+それは問うている問題ではない。さらに制約に同情し始め、コンテキストを分離した意味が失われる。
 
-Expect back exactly three findings, ordered by severity, each with a concrete fix, plus a
-one-line judgment of which existing site archetype the page most resembles.
+返ってくるのは、重大度順に並んだちょうど3つの指摘、それぞれに具体的な修正案、そして
+そのページが最も似ている既存サイトのアーキタイプを1行で述べた判定。
 
-### 4. Select fixes — do not apply all three
+### 4. 修正を取捨する——3つ全部を適用しない
 
-Applying every finding regresses toward the mean, because the safest resolution of any
-individual criticism is usually to make the page more conventional. Choose:
+指摘を全部適用すると平均へと回帰する。個々の批評に対する最も無難な解決は、たいてい
+ページをより凡庸にすることだからだ。次のように選ぶ：
 
-- **Always fix** the archetype finding if the critic named a generic archetype
-  ("SaaS template", "AI-generated landing page"). This is the finding that matters.
-- **Always fix** anything the critic describes as breaking hierarchy or misdirecting the eye.
-- **Discard** spacing adjustments under 8px and any finding phrased as a preference.
-- **Discard** anything that contradicts `DESIGN.md`. The critic has not read it, so it will
-  sometimes object to a constraint that was chosen deliberately.
+- 批評者が凡庸なアーキタイプ（「SaaS テンプレート」「AI 生成ランディングページ」）を名指し
+  したなら、そのアーキタイプの指摘は**必ず直す**。これが最も重要な指摘。
+- 階層を壊している、または視線を誤誘導していると批評者が述べたものは**必ず直す**。
+- 8px 未満の余白調整、および好みとして表現された指摘は**捨てる**。
+- `DESIGN.md` と矛盾するものは**捨てる**。批評者はそれを読んでいないので、意図的に選ばれた
+  制約に反対することがある。
 
-State which findings are being applied and which are being dropped, with the reason, before
-editing. Skipping this makes the loop feel productive while changing nothing that matters.
+編集の前に、どの指摘を適用しどれを落とすかを、理由付きで明言する。これを飛ばすと、
+重要なものを何も変えていないのにループが生産的に感じられてしまう。
 
-### 5. Stop
+### 5. 停止
 
-Stop as soon as any of these holds — do not continue to round 3 out of habit:
+以下のいずれかが成り立ったら、すぐ止める——習慣で3周目に進まない：
 
-- The critic's three findings are all minor (spacing, micro-copy, hover states).
-- The critic can no longer name a generic archetype.
-- Three rounds have run.
-- Two consecutive rounds produced the same top finding. The loop has stalled; the fix
-  is not available at this level and needs a human decision about direction.
+- 批評者の3つの指摘がすべて軽微（余白、マイクロコピー、ホバー状態）。
+- 批評者がもう凡庸なアーキタイプを名指しできない。
+- 3周が終わった。
+- 2周連続で同じ最上位の指摘が出た。ループが停滞している。修正はこの層では手に入らず、
+  方向性についての人間の判断が必要。
 
-Report the final screenshots and a two-line summary of what changed. Do not narrate every
-round.
+最終スクリーンショットと、何が変わったかの2行のまとめを報告する。各周を逐一ナレーション
+しない。
 
-## Notes on the critic
+## 批評者についての補足
 
-The critic runs on the same model, so it shares the implementer's aesthetic instincts. The
-independence comes from the empty context and the forced output shape, not from the
-subagent boundary. If the critic starts returning agreeable findings, the cause is almost
-always that too much context leaked into the prompt — check that only image paths were
-passed.
+批評者は同じモデルで動くので、実装者の美的な直感を共有している。独立性は、空のコンテキストと
+出力形式の強制から生まれるのであって、サブエージェントの境界からではない。批評者が迎合的な
+指摘を返し始めたら、原因はほぼ必ずコンテキストがプロンプトに漏れすぎたこと——画像パスだけが
+渡されたかを確認する。
 
-## When the loop cannot help
+## ループが助けにならないとき
 
-Three rounds of critique will not fix a page whose copy is placeholder text. Lorem ipsum has
-the wrong length, the wrong rhythm, and the wrong tone, so the layout is being tuned against
-data it will never see. Write the real copy first, then run the loop.
+3周の批評でも、コピーがプレースホルダーのページは直らない。Lorem ipsum は長さもリズムも
+トーンも間違っているので、決して見ることのないデータに合わせてレイアウトを調整することになる。
+先に本物のコピーを書き、それからループを回す。
 
-Likewise, the loop tightens what exists; it does not introduce a strong idea. If the page
-has no single bold move — an oversized display type, an asymmetric grid, an aggressive
-amount of whitespace, an inverted section — the critic will correctly report that it looks
-like everything else, and no amount of iteration will produce one. Decide the bold move
-before round 1 and record it in `DESIGN.md`.
+同様に、ループは既にあるものを締めるだけで、強いアイデアを持ち込みはしない。ページに単一の
+大胆な一手——特大のディスプレイタイプ、非対称グリッド、思い切った余白、反転したセクション——
+が無ければ、批評者は正しく「他と同じに見える」と報告し、いくら反復してもそれは生まれない。
+1周目の前に大胆な一手を決め、`DESIGN.md` に記録すること。

@@ -1,20 +1,20 @@
 # uta-a-tools
 
-Personal Claude Code plugin marketplace.
+個人用の Claude Code プラグインマーケットプレイス。
 
-## Install
+## インストール
 
 ```
 /plugin marketplace add uta-a/design-iterate
 /plugin install design-iterate@uta-a-tools
 ```
 
-## Plugins
+## プラグイン
 
-| Plugin | Description |
+| プラグイン | 説明 |
 |---|---|
-| [design-iterate](plugins/design-iterate) | Implement → screenshot → critique → fix loop for web UI. Bundles a screenshot script and an art-director subagent that reviews rendered pages from images alone. |
+| [design-iterate](plugins/design-iterate) | 実装 → スクリーンショット → 批評 → 修正 のループで Web UI を反復改善する。スクリーンショットスクリプトと、レンダリング済みページを画像だけからレビューするアートディレクター役のサブエージェントを同梱。 |
 
-## License
+## ライセンス
 
 MIT
