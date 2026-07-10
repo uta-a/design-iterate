@@ -1,7 +1,7 @@
 {
   "name": "design-iterate",
   "version": "0.1.0",
-  "description": "実装 → スクリーンショット → 批評 → 修正 のループで Web UI を反復改善する。スクリーンショットスクリプトと、レンダリング済みページを画像だけからレビューするアートディレクター役のサブエージェントを同梱。",
+  "description": "Implement → screenshot → critique → fix loop for web UI. Bundles a screenshot script and an art-director subagent that reviews rendered pages from images alone.",
   "author": {
     "name": "uta_a"
   },

@@ -1,68 +1,70 @@
 # design-iterate
 
-Claude は自分が作ったものを見ることができない。型チェックが通り、読んで筋の通ったコードでも、
-縦のリズムが崩れ、視線の落としどころが不明瞭で、他のあらゆる AI 生成ページと見分けのつかない
-レイアウトになりうる。
+Claude cannot see what it builds. Code that type-checks and reads sensibly can still have
+broken vertical rhythm, no clear focal point, and a layout indistinguishable from every other
+AI-generated page.
 
-このプラグインはそのループを閉じる——ページをレンダリングし、目で見て、一番ひどい箇所を直し、
-繰り返す。
+This plugin closes the loop: render the page, look at it, fix the worst thing, repeat.
 
-## 中身
+## What's inside
 
-| コンポーネント | 役割 |
+| Component | Role |
 |---|---|
-| `skills/design-iterate` | オーケストレーションと停止条件。判断を働かせる唯一の部分。 |
-| `agents/design-critic` | 隔離されたコンテキストでスクリーンショットをレビューする。読み取り専用、ソースは決して見ない。 |
-| `scripts/shot.mjs` | 375px と 1440px での決定的なキャプチャ。判断ゼロ。 |
+| `skills/design-iterate` | Orchestration and stopping conditions. The only part that exercises judgment. |
+| `agents/design-critic` | Reviews screenshots in an isolated context. Read-only, never sees source. |
+| `scripts/shot.mjs` | Deterministic capture at 375px and 1440px. No judgment. |
 
-この分割は意図的なもの。決定的な処理はプロンプトではなくスクリプトに属す。クリーンな
-コンテキストを要する処理はスキルではなくサブエージェントに属す。残るもの——何周回すか、
-どの指摘に基づいて動くか、いつ止めるか——がスキル。
+The split is deliberate. Deterministic work belongs in a script, not a prompt. Work that
+needs a clean context belongs in a subagent, not a skill. What's left — how many rounds to
+run, which findings to act on, when to stop — is the skill.
 
-## インストール
+## Install
 
 ```
 /plugin marketplace add uta-a/design-iterate
 /plugin install design-iterate@uta-a-tools
 ```
 
-そのうえで、これを使う各プロジェクトで1度だけ：
+Then, once per project that will use it:
 
 ```bash
 npm i -D playwright && npx playwright install chromium
 echo ".design/" >> .gitignore
 ```
 
-Playwright はプラグインではなくプロジェクト側に置く。プラグインディレクトリはキャッシュで——
-更新のたびに丸ごと置き換えられ、その中にインストールしたものは失われるからだ。
+Playwright lives in your project rather than the plugin because plugin directories are
+cache — they're replaced wholesale on every update, and anything installed inside them is
+lost.
 
-## 使い方
+## Use
 
-開発サーバーを起動し、あとは普通に UI の作業を依頼する。スキルは自ら発火する：
+Start a dev server, then ask for UI work normally. The skill triggers on its own:
 
-> http://localhost:3000 のヒーローセクションを作り直して
+> Rebuild the hero section at http://localhost:3000
 
-明示的に起動するには：`/design-iterate:design-iterate`。
+To invoke deliberately: `/design-iterate:design-iterate`.
 
-## 調整する
+## Tune it
 
-デフォルトは出発点であって、結論ではない。`SKILL.md` の以下2つは推測なので、数回回したあと、
-自分の観測に基づいて置き換えること：
+The defaults are a starting point, not a result. Two things in `SKILL.md` are guesses that
+should be replaced with your own observations after a handful of runs:
 
-- **どの指摘を捨てるか。** 現状は「8px 未満の余白調整」と、好みとして表現されたもの全般。
-  これが正しい線かは、批評者が実際に何を返すかに依る。
-- **いつ止めるか。** 3周、または指摘がすべて軽微になったとき。2周連続で同じ最上位の指摘に
-  ループが停滞していないか注視する——それはモデルが下せない判断のシグナル。
+- **Which findings to discard.** Currently "spacing adjustments under 8px" and anything
+  phrased as a preference. Whether that's the right line depends on what your critic
+  actually returns.
+- **When to stop.** Three rounds, or all-minor findings. Watch for the loop stalling on the
+  same top finding two rounds running — that signals a decision the model can't make.
 
-## これでは直らないもの
+## What it won't fix
 
-プレースホルダーのコピー。Lorem ipsum は長さもリズムもトーンも間違っているので、決して
-見ることのないデータに合わせてレイアウトが調整される。先に本物のコピーを書くこと。
+Placeholder copy. Lorem ipsum has the wrong length, rhythm, and tone, so the layout is
+tuned against data it will never see. Write real copy first.
 
-そして、アイデアの不在。ページに単一の大胆な一手——特大のディスプレイタイプ、非対称グリッド、
-思い切った余白、反転したセクション——が無ければ、批評者は正しく「他と同じに見える」と報告し、
-反復してもそれは生まれない。1周目の前にそれを決めること。
+And the absence of an idea. If the page has no single bold move — oversized display type,
+an asymmetric grid, an aggressive amount of whitespace, an inverted section — the critic
+will correctly report that it looks like everything else, and iteration will not produce
+one. Decide that before round 1.
 
-## ライセンス
+## License
 
 MIT
